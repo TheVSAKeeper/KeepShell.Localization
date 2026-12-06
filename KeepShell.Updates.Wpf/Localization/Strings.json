@@ -1,0 +1,10 @@
+﻿{
+  "Common.Cancel": "Cancel",
+  "Common.Close": "Close",
+  "Common.Hide": "Hide",
+  "Common.Refresh": "Refresh",
+  "Common.Skip": "Skip",
+  "Dialog.NotNow": "Not now",
+  "Settings.Automatic": "Download automatically and install on exit",
+  "Updates.InstallNow": "Install now"
+}
