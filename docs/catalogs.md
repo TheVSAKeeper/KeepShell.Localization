@@ -1,6 +1,12 @@
-﻿# Каталоги приложения
+[Русский](catalogs.ru.md)
 
-Добавьте ссылку на пакет KeepShell.Localization в проект, которому принадлежат тексты. Рядом с файлом проекта создайте папку `Localization`. Английский `Strings.json` задаёт полный набор ключей. В каждый `Strings.<культура>.json` поместите те же ключи. Для нового языка достаточно добавить файл, например `Strings.fr.json` или `Strings.fr-CA.json`.
+# Application catalogs
+
+The KeepShell.Localization package compiles catalogs into C# properties for .NET 10 and 11. It works with and without WPF.
+
+## UI strings
+
+Reference the package and create `Localization/Strings.json` next to the project file. This English catalog defines the keys. Add translated values in `Strings.<culture>.json`, for example `Strings.fr.json` or `Strings.fr-CA.json`.
 
 ```json
 {
@@ -9,17 +15,9 @@
 }
 ```
 
-```json
-{
-  "Scan.Start": "Начать сканирование",
-  "Scan.Summary": "В {1} файлов: {0:N0}"
-}
-```
-
-Точки в ключе превращаются в подчёркивания. Генератор объявляет класс `Strings` в пространстве имён `<RootNamespace>.Localization`. Каталог доступен в C# и XAML проекта, которому принадлежит. Аргументы форматирования нумеруются с нуля и могут переставляться между языками. В форматной строке литеральные фигурные скобки записываются парами.
+The internal `Strings` class in `<RootNamespace>.Localization` replaces dots in keys with underscores. You can use its properties in C# and from XAML in the same project.
 
 ```csharp
-UiLanguage.Initialize(AppLanguage.System);
 var action = Strings.Scan_Start;
 var summary = Strings.Format_Scan_Summary(count, directory);
 ```
@@ -29,20 +27,32 @@ var summary = Strings.Format_Scan_Summary(count, directory);
         Content="{x:Static l:Strings.Scan_Start}" />
 ```
 
-Вызовите `UiLanguage.Initialize` перед обращением к сгенерированным строкам и загрузкой разметки. `AppLanguage.System` сохраняет системную культуру интерфейса. Явно выбранную культуру передайте через `UiLanguage.Initialize(CultureInfo.GetCultureInfo("fr-CA"))`. Текущая культура доступна в `UiLanguage.Culture`. Генератор сначала ищет точный тег культуры, затем последовательно убирает его последние части. Например, для `fr-CA` он проверяет `fr-CA`, `fr`, затем `Strings.json`. Форматы чисел и дат определяет `CurrentCulture`.
+Preserve the set of zero-based format arguments. You can change their order. Write literal braces as `{{` and `}}` in format strings. An unknown key is an error. A missing translation produces a KSL002 warning and uses the English value. The generator selects the exact UI culture catalog or the closest parent catalog, for example `fr-CA` then `fr`.
 
-Пишите сообщения исключений и машинного протокола английскими литералами в коде. Для форматирования протокольных значений используйте `CultureInfo.InvariantCulture`. Если приложение показывает то же исключение пользователю, сохраните перевод через `WithDisplayMessage` и прочитайте его в интерфейсе через `GetDisplayMessage`.
+## Choose a language and migrate settings
 
-## События журнала
+Use `<RootNamespace>.Localization.CatalogLanguages.Available`, a read-only list of UI culture tags plus `en-US` for English. For KeepShell core this is `KeepShell.Localization.CatalogLanguages.Available`. Combine and deduplicate the lists for every assembly the app supports. Display `CultureInfo.GetCultureInfo(tag).NativeName` and offer a separate system-language choice.
 
-Назначьте методу `LoggerMessage` уникальный в сборке `EventId` и английский шаблон. Для страницы логов добавьте переводы с теми же именованными полями в `Logs.<культура>.json` в папке `Localization`.
+Read the raw setting under the same key the app previously used. Call `UiLanguage.InitializePreference(savedValue)` before loading localized strings or XAML. It reads culture tags, `System`/`English`/`Russian`, and their numeric representations `0`/`1`/`2`. `UiLanguage.NormalizePreference(savedValue)` gives the normalized selection for a settings screen.
 
-```json
-{
-  "42": "Проверено файлов: {Count:N0}"
-}
+```csharp
+var selectedTag = UiLanguage.NormalizePreference(settings.GetStringValue("ui_language"));
+UiLanguage.InitializePreference(selectedTag);
+var availableTags = KeepShell.Localization.CatalogLanguages.Available;
 ```
 
-В начале работы зарегистрируйте каталог через `LogTranslations.Register(CompiledLogTemplates.Find)`. Каталог ищет шаблон по тегу культуры, категории и числовому идентификатору. Если шаблон отсутствует, каталог сокращает тег тем же способом, что и для строк интерфейса. Категорию задаёт тип `ILogger<T>` в параметрах метода или тип, где объявлен метод. Используйте логгер этой категории при записи. Если перевода нет, страница логов покажет исходный шаблон с параметрами события. В файл всегда пишется исходное английское событие.
+On applying a new setting, save the tag and restart. Remove the setting or store an empty value for the system language. The UI culture is fixed for the process. Number and date formats follow `CurrentCulture`. The earlier `AppLanguage` overload remains available.
 
-При наличии каталогов активируется анализатор кириллических литералов. `KeepShellLocalizationEnabled` позволяет включить его явно. Для разметки вызовите `LocalizedMarkupRule.Find` из теста проекта с пакетом KeepShell.Testing.
+## Log events and exceptions
+
+Give `LoggerMessage` an assembly-unique numeric `EventId` and an English template. Add translated display templates in `Logs.<culture>.json` with the same named fields as the original.
+
+```json
+{ "42": "Files checked: {Count:N0}" }
+```
+
+Call `LogTranslations.Register(CompiledLogTemplates.Find)` at startup. The generated lookup uses UI culture, category and event ID. The category comes from the `ILogger<T>` parameter or the declaring type. Use a logger of that category. If there is no translated template, the log viewer uses the original message. Log files record the original English event.
+
+Keep protocol and exception messages as English literals. Use `CultureInfo.InvariantCulture` for protocol values. For an exception shown in the UI, attach a display string with `WithDisplayMessage` and read it with `GetDisplayMessage`.
+
+Catalogs opt the project into the Cyrillic literal analyzer. `KeepShellLocalizationEnabled` can also enable it explicitly. To check XAML markup, call `LocalizedMarkupRule.Find` from a test project that references KeepShell.Testing.

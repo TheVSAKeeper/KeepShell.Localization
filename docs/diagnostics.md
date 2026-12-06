@@ -1,21 +1,23 @@
-﻿# Ошибки локализации
+[Русский](diagnostics.ru.md)
+
+# Localization diagnostics
 
 ## KSL001
 
-Проверьте синтаксис JSON. В корне должен быть объект со строковыми значениями и уникальными ключами. Подключайте по одному каталогу каждого вида на культуру с допустимым именем. После замены точек на подчёркивания ключ должен быть допустимым и уникальным именем члена C#.
+Check the JSON syntax. The root must be an object with unique keys and string values. Include one catalog of each kind per valid culture tag. After replacing dots with underscores, each UI key must be a valid and unique C# member name.
 
 ## KSL002
 
-Сверьте набор ключей с `Strings.json`. Добавьте недостающий ключ или удалите ключ, которого нет в базовом каталоге.
+An unknown key in a translation is an error. Check the key against `Strings.json`. A missing translation is a warning. The interface displays the English value.
 
 ## KSL003
 
-Сохраните одинаковый набор плейсхолдеров в оригинале и переводе. У строк интерфейса они числовые, например `{0:N0}`. У событий они именованные, например `{Count:N0}`. Порядок полей может различаться.
+Keep the same placeholders in the original and translation. UI strings use positional arguments such as `{0:N0}`. Log events use named fields such as `{Count:N0}`. Their order may differ.
 
 ## KSL004
 
-Задайте уникальные числовые `EventId` в методах `LoggerMessage`. Каждый ключ каталога журналов должен соответствовать одному методу текущей сборки.
+Assign unique numeric event IDs to `LoggerMessage` methods. A translated log key must correspond to one event in the same assembly. The public check uses `LogFields.json` for event IDs and their named fields.
 
 ## KSL005
 
-Перенесите пользовательский текст из литерала C# в каталоги интерфейса. Шаблон события оставьте английским, а перевод для показа добавьте в каталог журналов нужной культуры. Текст машинного протокола пишите на английском.
+Move user-visible C# literals to the UI catalogs. Keep the original log template in English and add translations for display to the culture's log catalog. Keep machine protocol and raw exception text in English.

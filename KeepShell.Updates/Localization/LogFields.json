@@ -1,0 +1,135 @@
+{
+  "1001": [
+    "Path"
+  ],
+  "1002": [
+    "Path",
+    "Status"
+  ],
+  "1003": [
+    "Path",
+    "Status"
+  ],
+  "1004": [],
+  "1005": [
+    "Path",
+    "Version"
+  ],
+  "1006": [
+    "Path"
+  ],
+  "1007": [
+    "Version"
+  ],
+  "1008": [
+    "Target"
+  ],
+  "1009": [
+    "Path",
+    "Staging"
+  ],
+  "1010": [
+    "Target"
+  ],
+  "1011": [
+    "Version"
+  ],
+  "1012": [
+    "Backup",
+    "Staging"
+  ],
+  "1013": [
+    "Version"
+  ],
+  "1014": [
+    "Current",
+    "Prepared"
+  ],
+  "1015": [
+    "Version"
+  ],
+  "1016": [
+    "Path"
+  ],
+  "1017": [
+    "Backup"
+  ],
+  "1018": [],
+  "1019": [],
+  "1020": [
+    "Current"
+  ],
+  "1021": [],
+  "1022": [],
+  "1023": [
+    "Tag"
+  ],
+  "1024": [
+    "Arch",
+    "Kind",
+    "Tag",
+    "Url"
+  ],
+  "1025": [
+    "Asset",
+    "Tag"
+  ],
+  "1026": [
+    "Current",
+    "Latest"
+  ],
+  "1027": [
+    "Arch",
+    "Kind",
+    "RuntimeMajor",
+    "SelfContained",
+    "Tag"
+  ],
+  "1028": [
+    "Latest",
+    "Manifest",
+    "Tag"
+  ],
+  "1029": [
+    "Asset",
+    "Tag",
+    "Url"
+  ],
+  "1030": [
+    "Asset",
+    "Checksums"
+  ],
+  "1031": [
+    "Asset",
+    "Tag",
+    "Url"
+  ],
+  "1032": [
+    "Value"
+  ],
+  "1033": [
+    "Current",
+    "Required",
+    "Url"
+  ],
+  "1034": [
+    "Version"
+  ],
+  "1035": [],
+  "1036": [],
+  "1037": [
+    "Url",
+    "Version"
+  ],
+  "1038": [
+    "Actual",
+    "Expected"
+  ],
+  "1039": [
+    "Version"
+  ],
+  "1040": [
+    "Target"
+  ],
+  "1041": []
+}
