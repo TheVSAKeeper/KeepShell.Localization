@@ -15,6 +15,10 @@ This repository contains the translation catalogs for KeepShell. Anyone can subm
 
 See [Contributing](CONTRIBUTING.md), the [consumer API](docs/catalogs.md), and [build diagnostics](docs/diagnostics.md).
 
+## Acknowledgements
+
+Part of the English text in these catalogs comes from the translation by [demoded](https://github.com/demoded), contributed to SpaceSnoop in [pull request #19](https://github.com/MaxNagibator/SpaceSnoop/pull/19).
+
 ## License
 
 The catalogs and tools are available under the [MIT License](LICENSE).

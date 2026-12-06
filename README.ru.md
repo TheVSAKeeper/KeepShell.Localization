@@ -15,6 +15,10 @@
 
 См. [правила участия](CONTRIBUTING.ru.md), [API для приложения](docs/catalogs.ru.md) и [диагностики сборки](docs/diagnostics.ru.md).
 
+## Благодарности
+
+Часть английского текста каталогов взята из перевода [demoded](https://github.com/demoded), присланного в SpaceSnoop в [pull request №19](https://github.com/MaxNagibator/SpaceSnoop/pull/19).
+
 ## Лицензия
 
 Каталоги и инструменты распространяются по [лицензии MIT](LICENSE).
