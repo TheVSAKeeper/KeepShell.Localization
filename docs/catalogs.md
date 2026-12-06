@@ -29,6 +29,33 @@ var summary = Strings.Format_Scan_Summary(count, directory);
 
 Preserve the set of zero-based format arguments. You can change their order. Write literal braces as `{{` and `}}` in format strings. An unknown key is an error. A missing translation produces a KSL002 warning and uses the English value. The generator selects the exact UI culture catalog or the closest parent catalog, for example `fr-CA` then `fr`.
 
+## Plurals for whole numbers
+
+Group the forms under one key followed by `.plural.<category>`. The English catalog uses `one` and `other`.
+
+```json
+{
+  "Scan.Files.plural.one": "{0:N0} file",
+  "Scan.Files.plural.other": "{0:N0} files"
+}
+```
+
+In `Strings.pl.json`, the same group uses `one`, `few` and `many`.
+
+```json
+{
+  "Scan.Files.plural.one": "{0:N0} plik",
+  "Scan.Files.plural.few": "{0:N0} pliki",
+  "Scan.Files.plural.many": "{0:N0} plików"
+}
+```
+
+Call `Strings.Format_Scan_Files(count)`. It selects the form using the catalog's culture and the absolute value of the signed integer. Argument `{0}` is the count, formatted using the system number format. Additional arguments start at `{1}`. To return just the word, omit placeholders from all forms.
+
+Use the [Unicode CLDR cardinal categories for integers](https://www.unicode.org/cldr/charts/48/supplemental/language_plural_rules.html). A translated group must have every category used for whole numbers in its culture. The compiler reports the expected set in [KSL006](diagnostics.md#ksl006). When the entire group is missing, KSL002 reports it and formatting falls back to the English forms and rules. A culture absent from the CLDR table uses the English rules.
+
+Applications that hold their own forms can call `KeepShell.Localization.PluralRules.Select(count, culture)` to get the category name. The culture argument defaults to the current UI language.
+
 ## Choose a language and migrate settings
 
 Use `<RootNamespace>.Localization.CatalogLanguages.Available`, a read-only list of UI culture tags plus `en-US` for English. For KeepShell core this is `KeepShell.Localization.CatalogLanguages.Available`. Combine and deduplicate the lists for every assembly the app supports. Display `CultureInfo.GetCultureInfo(tag).NativeName` and offer a separate system-language choice.

@@ -21,3 +21,7 @@ Assign unique numeric event IDs to `LoggerMessage` methods. A translated log key
 ## KSL005
 
 Move user-visible C# literals to the UI catalogs. Keep the original log template in English and add translations for display to the culture's log catalog. Keep machine protocol and raw exception text in English.
+
+## KSL006
+
+Find the plural group and culture in the error message. Add the missing `.plural.<category>` entries and remove categories outside the listed set. The compiler checks the categories used for whole numbers in that culture. The public script checks key names and placeholders, while the build checks the required set. See [catalog plurals](catalogs.md#plurals-for-whole-numbers).

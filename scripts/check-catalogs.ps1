@@ -62,12 +62,28 @@ function Get-Fields([string]$Template, [string]$Location, [switch]$Log) {
     return ,$fields
 }
 
+function Get-StringKey([string]$Key, [string]$Location) {
+    if (!$Key.Contains('.plural.')) { return $Key }
+    if ($Key -cnotmatch '^(.+)\.plural\.(zero|one|two|few|many|other)$') {
+        throw "$Location must use a supported .plural.<category> suffix."
+    }
+    return "$($Matches[1]).plural.*"
+}
+
 foreach ($project in 'KeepShell', 'KeepShell.Agents', 'KeepShell.Updates', 'KeepShell.Updates.Wpf') {
     $directory = Join-Path $root $project 'Localization'
     $english = Read-Catalog (Join-Path $directory 'Strings.json')
     $strings = [System.Collections.Generic.Dictionary[string, object]]::new([StringComparer]::Ordinal)
     foreach ($entry in $english.GetEnumerator()) {
-        $strings.Add($entry.Key, (Get-Fields $entry.Value "$project/Strings.json/$($entry.Key)"))
+        $location = "$project/Strings.json/$($entry.Key)"
+        $key = Get-StringKey $entry.Key $location
+        $fields = Get-Fields $entry.Value $location
+        if ($strings.ContainsKey($key)) {
+            if (!$fields.SetEquals($strings[$key])) { throw "$location must preserve the placeholders of the plural group." }
+        }
+        else {
+            $strings.Add($key, $fields)
+        }
     }
     $logFieldsPath = Join-Path $directory 'LogFields.json'
     $logs = if (Test-Path -LiteralPath $logFieldsPath) { Read-Catalog $logFieldsPath -LogFields }
@@ -83,15 +99,18 @@ foreach ($project in 'KeepShell', 'KeepShell.Agents', 'KeepShell.Updates', 'Keep
         if ($isLog -and $null -eq $logs) { throw "$project needs LogFields.json to validate log translations." }
         $expected = if ($isLog) { $logs } else { $strings }
         $translation = Read-Catalog $file.FullName
+        $translatedKeys = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
         foreach ($entry in $translation.GetEnumerator()) {
             $location = "$project/$($file.Name)/$($entry.Key)"
-            if (!$expected.ContainsKey($entry.Key)) { throw "$location is absent from the source catalog." }
+            $key = if ($isLog) { $entry.Key } else { Get-StringKey $entry.Key $location }
+            [void]$translatedKeys.Add($key)
+            if (!$expected.ContainsKey($key)) { throw "$location is absent from the source catalog." }
             $fields = Get-Fields $entry.Value $location -Log:$isLog
-            if (!$fields.SetEquals($expected[$entry.Key])) {
+            if (!$fields.SetEquals($expected[$key])) {
                 throw "$location must preserve the placeholders from the source catalog."
             }
         }
-        $missing = @($expected.Keys | Where-Object { !$translation.ContainsKey($_) } | Sort-Object)
+        $missing = @($expected.Keys | Where-Object { !$translatedKeys.Contains($_) } | Sort-Object)
         if ($missing.Count -gt 0) {
             Write-Warning "$project/$($file.Name) is missing $($missing.Count) translations: $($missing -join ', ')"
         }
